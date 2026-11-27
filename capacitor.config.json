@@ -1,0 +1,13 @@
+{
+  "appId": "com.local.ckycmerger",
+  "appName": "CKYC Merger",
+  "webDir": "dist",
+  "plugins": {
+    "Camera": {
+      "presentationStyle": "fullscreen"
+    }
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}

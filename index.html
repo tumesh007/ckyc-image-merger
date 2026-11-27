@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#1e3a8a" />
+    <meta
+      name="description"
+      content="100% offline CKYC Image Merger — capture Photo & Signature and ID Proof / OVD, crop, mask Aadhaar, and export <500 KB JPG."
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+    <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+    <title>CKYC Image Merger</title>
+  </head>
+  <body>
+    <div id="app">
+      <!-- Top App Bar -->
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="brand">
+            <img src="./icons/icon.svg" alt="" class="brand-logo" />
+            <div>
+              <h1 class="brand-title">CKYC Image Merger</h1>
+              <p class="brand-sub">Offline On-Device Processing</p>
+            </div>
+          </div>
+          <span id="platformBadge" class="pill pill-neutral">Web PWA</span>
+        </div>
+      </header>
+
+      <main class="container">
+        <!-- 1. Mandatory Customer ID (CIF) -->
+        <section class="card cif-card" aria-labelledby="cif-heading">
+          <div class="card-header-row">
+            <label id="cif-heading" for="custIdInput" class="field-label">
+              Cust ID (CIF) <span class="required-star">*</span>
+            </label>
+            <span class="chip-muted">Filename only · Not drawn on image</span>
+          </div>
+
+          <div class="cif-input-wrap">
+            <input
+              id="custIdInput"
+              type="text"
+              inputmode="text"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="characters"
+              spellcheck="false"
+              placeholder="e.g. 0419008161 or CIF12345"
+              aria-describedby="custIdValidation custIdFilenameHint"
+            />
+            <button
+              id="clearCustIdBtn"
+              type="button"
+              class="icon-clear-btn hidden"
+              title="Clear Customer ID"
+              aria-label="Clear Customer ID"
+            >
+              ✕
+            </button>
+          </div>
+
+          <div class="cif-meta-row">
+            <div id="custIdValidation" class="validation-msg" role="alert">
+              Enter Customer ID (CIF) to enable Merge, Save &amp; Share.
+            </div>
+            <div id="custIdFilenameHint" class="filename-preview hidden">
+              Output: <code id="targetFilenameCode"></code>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Two-Step Capture Cards -->
+        <section class="capture-grid" aria-label="Document Capture">
+          <!-- Card 1: Photo & Signature -->
+          <article class="card capture-card" data-slot="photoSig">
+            <div class="card-header-row">
+              <div>
+                <span class="step-badge">Step 1</span>
+                <h2 class="card-title">Photo &amp; Signature</h2>
+              </div>
+              <span id="status-photoSig" class="pill pill-empty">Pending</span>
+            </div>
+
+            <div id="previewBox-photoSig" class="slot-preview-box empty">
+              <div class="empty-placeholder">
+                <svg class="placeholder-svg" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                  <rect x="6" y="10" width="36" height="28" rx="4" stroke="currentColor" stroke-width="2.2" />
+                  <circle cx="18" cy="21" r="4" stroke="currentColor" stroke-width="2" />
+                  <path d="M13 33c0-3 2.3-5 5-5s5 2 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                  <path d="M27 28c2.5-3 4.5 2 7-1.5 1.5-2 2.5 0 4 1" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                </svg>
+                <p>Capture customer photograph &amp; specimen signature</p>
+              </div>
+              <img id="thumb-photoSig" class="slot-thumb hidden" alt="Photo and Signature preview" />
+            </div>
+
+            <div id="chips-photoSig" class="edit-chips hidden"></div>
+
+            <div class="capture-actions">
+              <button
+                type="button"
+                class="btn btn-primary capture-cam-btn"
+                data-slot="photoSig"
+              >
+                <svg class="btn-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M4 7h3l2-2h6l2 2h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+                  <circle cx="12" cy="13" r="3.5" stroke="currentColor" stroke-width="2" />
+                </svg>
+                Camera
+              </button>
+              <button
+                type="button"
+                class="btn btn-secondary btn-icon-label capture-gallery-btn"
+                data-slot="photoSig"
+                title="Pick from Gallery"
+                aria-label="Pick Photo and Signature from Gallery"
+              >
+                <svg class="btn-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2.5" stroke="currentColor" stroke-width="2" />
+                  <circle cx="8.5" cy="9.5" r="1.5" fill="currentColor" />
+                  <path d="m21 16-5-5-6 6-2-2-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span class="gallery-label">Gallery</span>
+              </button>
+              <button
+                id="editBtn-photoSig"
+                type="button"
+                class="btn btn-outline hidden edit-slot-btn"
+                data-slot="photoSig"
+              >
+                Edit
+              </button>
+            </div>
+          </article>
+
+          <!-- Card 2: ID Proof / OVD -->
+          <article class="card capture-card" data-slot="idProof">
+            <div class="card-header-row">
+              <div>
+                <span class="step-badge">Step 2</span>
+                <h2 class="card-title">ID Proof / OVD</h2>
+              </div>
+              <span id="status-idProof" class="pill pill-empty">Pending</span>
+            </div>
+
+            <div id="previewBox-idProof" class="slot-preview-box empty">
+              <div class="empty-placeholder">
+                <svg class="placeholder-svg" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                  <rect x="6" y="10" width="36" height="28" rx="4" stroke="currentColor" stroke-width="2.2" />
+                  <rect x="11" y="16" width="10" height="12" rx="1.5" stroke="currentColor" stroke-width="2" />
+                  <path d="M25 18h12M25 23h10M25 28h8" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                  <rect x="11" y="32" width="16" height="3" rx="1" fill="currentColor" />
+                </svg>
+                <p>Capture Aadhaar, PAN, Voter ID, or Passport (mask Aadhaar if needed)</p>
+              </div>
+              <img id="thumb-idProof" class="slot-thumb hidden" alt="ID Proof preview" />
+            </div>
+
+            <div id="chips-idProof" class="edit-chips hidden"></div>
+
+            <div class="capture-actions">
+              <button
+                type="button"
+                class="btn btn-primary capture-cam-btn"
+                data-slot="idProof"
+              >
+                <svg class="btn-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M4 7h3l2-2h6l2 2h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+                  <circle cx="12" cy="13" r="3.5" stroke="currentColor" stroke-width="2" />
+                </svg>
+                Camera
+              </button>
+              <button
+                type="button"
+                class="btn btn-secondary btn-icon-label capture-gallery-btn"
+                data-slot="idProof"
+                title="Pick from Gallery"
+                aria-label="Pick ID Proof from Gallery"
+              >
+                <svg class="btn-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2.5" stroke="currentColor" stroke-width="2" />
+                  <circle cx="8.5" cy="9.5" r="1.5" fill="currentColor" />
+                  <path d="m21 16-5-5-6 6-2-2-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span class="gallery-label">Gallery</span>
+              </button>
+              <button
+                id="editBtn-idProof"
+                type="button"
+                class="btn btn-outline hidden edit-slot-btn"
+                data-slot="idProof"
+              >
+                Edit
+              </button>
+            </div>
+          </article>
+        </section>
+
+        <!-- Hidden Web File Inputs (fallback when not native Capacitor) -->
+        <input
+          id="webCameraInput"
+          type="file"
+          accept="image/*"
+          capture="environment"
+          class="sr-only"
+        />
+        <input
+          id="webGalleryInput"
+          type="file"
+          accept="image/*"
+          class="sr-only"
+        />
+
+        <!-- 3. Merge & Compress Controls -->
+        <section class="card merge-controls-card" aria-labelledby="merge-heading">
+          <div class="card-header-row">
+            <div>
+              <span class="step-badge">Step 3</span>
+              <h2 id="merge-heading" class="card-title">Merge &amp; Compress (&lt; 500 KB)</h2>
+            </div>
+            <div class="layout-toggle" role="group" aria-label="Merge Layout">
+              <button
+                id="layoutVerticalBtn"
+                type="button"
+                class="toggle-seg active"
+                data-layout="vertical"
+              >
+                Vertical Stack
+              </button>
+              <button
+                id="layoutSideBtn"
+                type="button"
+                class="toggle-seg"
+                data-layout="side-by-side"
+              >
+                Side-by-Side
+              </button>
+            </div>
+          </div>
+
+          <div class="merge-cta-row">
+            <button id="mergeBtn" type="button" class="btn btn-primary btn-lg" disabled>
+              Merge &amp; Compress (&lt; 490 KB)
+            </button>
+            <button id="resetAllBtnTop" type="button" class="btn btn-ghost">
+              Reset
+            </button>
+          </div>
+          <p id="mergeStatusHint" class="muted-hint">
+            Enter Cust ID (CIF) and capture both documents to merge.
+          </p>
+        </section>
+
+        <!-- 4. Output Preview, Save & Share -->
+        <section id="outputSection" class="card output-card hidden" aria-labelledby="output-heading">
+          <div class="card-header-row">
+            <div>
+              <h2 id="output-heading" class="card-title">Merged CKYC JPG Ready</h2>
+              <p class="output-filename-line">
+                Filename: <strong id="outputFilenameText"></strong>
+              </p>
+            </div>
+            <span id="sizeBadge" class="pill pill-success">0 KB · &lt; 500 KB</span>
+          </div>
+
+          <div class="output-stats-bar">
+            <span id="outputDimensions" class="stat-chip">0 × 0 px</span>
+            <span id="outputCompressionInfo" class="stat-chip">JPEG</span>
+            <span id="outputPathHint" class="stat-chip hidden"></span>
+          </div>
+
+          <div class="output-preview-frame">
+            <img id="mergedPreviewImg" alt="Merged CKYC preview" />
+          </div>
+
+          <div class="output-actions">
+            <button id="saveBtn" type="button" class="btn btn-success btn-lg" disabled>
+              <svg class="btn-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              Save to Device
+            </button>
+            <button id="shareBtn" type="button" class="btn btn-primary btn-lg" disabled>
+              <svg class="btn-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="18" cy="5" r="3" stroke="currentColor" stroke-width="2" />
+                <circle cx="6" cy="12" r="3" stroke="currentColor" stroke-width="2" />
+                <circle cx="18" cy="19" r="3" stroke="currentColor" stroke-width="2" />
+                <path d="m8.6 13.5 6.8 4m0-11-6.8 4" stroke="currentColor" stroke-width="2" />
+              </svg>
+              Share JPG
+            </button>
+            <button id="resetNextBtn" type="button" class="btn btn-outline btn-lg">
+              Reset / Next Customer
+            </button>
+          </div>
+
+          <!-- Post-save prompt banner -->
+          <div id="postSaveBanner" class="post-save-banner hidden" role="status">
+            <div class="post-save-copy">
+              <strong id="postSaveTitle">Saved successfully!</strong>
+              <span id="postSaveSub"></span>
+            </div>
+            <div class="post-save-actions">
+              <button id="postSaveShareBtn" type="button" class="btn btn-primary btn-sm hidden">
+                Share JPG
+              </button>
+              <button id="postSaveNextBtn" type="button" class="btn btn-success btn-sm">
+                Clear &amp; Next Customer →
+              </button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Inline Image Editor Overlay -->
+      <section
+        id="editorOverlay"
+        class="editor-overlay hidden"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="editorTitle"
+      >
+        <div class="editor-shell">
+          <header class="editor-header">
+            <button id="editorCancelBtn" type="button" class="btn btn-ghost btn-sm">
+              Cancel
+            </button>
+            <div class="editor-title-wrap">
+              <h2 id="editorTitle" class="editor-title">Edit Document</h2>
+              <span id="editorMeta" class="editor-meta"></span>
+            </div>
+            <button id="editorDoneBtn" type="button" class="btn btn-primary btn-sm">
+              Apply &amp; Done
+            </button>
+          </header>
+
+          <!-- Toolbar 1: Rotate, Clarity, Reset -->
+          <div class="editor-toolbar">
+            <button id="rotateLeftBtn" type="button" class="tool-btn" title="Rotate 90° Left">
+              ⟲ 90° L
+            </button>
+            <button id="rotateRightBtn" type="button" class="tool-btn" title="Rotate 90° Right">
+              ⟳ 90° R
+            </button>
+            <button
+              id="clarityToggleBtn"
+              type="button"
+              class="tool-btn toggle-btn"
+              aria-pressed="false"
+            >
+              ✦ Clarity: OFF
+            </button>
+            <button id="editorResetBtn" type="button" class="tool-btn tool-btn-danger">
+              ↺ Reset
+            </button>
+          </div>
+
+          <!-- Toolbar 2: Mode Switcher (Crop vs Aadhaar Mask) -->
+          <div class="editor-modebar">
+            <div class="mode-tabs" role="tablist" aria-label="Editor Tool Mode">
+              <button
+                id="modeCropBtn"
+                type="button"
+                role="tab"
+                aria-selected="true"
+                class="mode-tab active"
+              >
+                ✂ Drag-to-Crop
+              </button>
+              <button
+                id="modeMaskBtn"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                class="mode-tab"
+              >
+                █ Mask Aadhaar
+              </button>
+            </div>
+
+            <div class="mode-contextual-actions">
+              <button id="resetCropBtn" type="button" class="btn btn-ghost btn-xs">
+                Full Frame
+              </button>
+              <button id="undoMaskBtn" type="button" class="btn btn-outline btn-xs hidden" disabled>
+                ↶ Undo Mask (<span id="maskCountSpan">0</span>)
+              </button>
+            </div>
+          </div>
+
+          <p id="editorInstruction" class="editor-instruction">
+            Drag corners or edges to trim desk clutter and margins.
+          </p>
+
+          <!-- Canvas Interactive Stage -->
+          <div id="editorStage" class="editor-stage">
+            <canvas id="editorCanvas"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- Toast Notification -->
+      <div id="toast" class="toast hidden" role="status" aria-live="polite">
+        <span id="toastText"></span>
+        <button id="toastActionBtn" type="button" class="toast-action hidden"></button>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
